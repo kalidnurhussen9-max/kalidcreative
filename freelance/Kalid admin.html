@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>kalidcreative Admin | Career &amp; Portfolio Dashboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(135deg, #0b1120 0%, #1e1b4b 100%);
+      color: #0f172a; min-height: 100vh; padding: 24px 16px;
+    }
+    .wrap { max-width: 1060px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: rgba(255,255,255,0.08); backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.16); border-radius: 16px;
+      padding: 16px 20px; color: #fff; margin-bottom: 18px;
+    }
+    .topbar h1 { font-size: 1.25rem; }
+    .topbar-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    .tab-btn {
+      background: rgba(255,255,255,0.12); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.2);
+      padding: 10px 16px; border-radius: 12px; font-weight: 700; font-size: 0.88rem; cursor: pointer;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #06b6d4, #2563eb, #9333ea); color: #fff; border-color: transparent;
+    }
+
+    .panel-section { display: none; margin-bottom: 22px; }
+    .panel-section.active { display: block; }
+    .card {
+      background: #fff; border-radius: 18px; padding: 24px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.25); margin-bottom: 20px;
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .card h2 { font-size: 1.15rem; color: #0f172a; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .form-group label { font-size: 0.84rem; font-weight: 700; color: #334155; }
+    .form-control {
+      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px;
+      font-size: 0.9rem; font-family: inherit; background: #f8fafc;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; border: none; border-radius: 9px;
+      padding: 9px 14px; font-weight: 700; font-size: 0.85rem; cursor: pointer; text-decoration: none;
+    }
+    .btn-primary { background: linear-gradient(135deg, #06b6d4, #2563eb, #9333ea); color: #fff; }
+    .btn-edit { background: #f59e0b; color: #fff; padding: 6px 11px; font-size: 0.78rem; }
+    .btn-danger { background: #ef4444; color: #fff; padding: 6px 11px; font-size: 0.78rem; }
+    .btn-light { background: #fff; color: #0f172a; }
+    .btn-secondary { background: #e2e8f0; color: #0f172a; }
+    .btn-call { background: #10b981; color: #fff; padding: 5px 10px; font-size: 0.76rem; }
+
+    .status-msg {
+      display: none; margin-top: 12px; padding: 10px 14px; border-radius: 10px;
+      background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; font-size: 0.86rem; font-weight: 600;
+    }
+    .info-banner {
+      background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af;
+      padding: 12px 14px; border-radius: 12px; font-size: 0.85rem; margin-bottom: 16px;
+    }
+    .media-list { display: grid; gap: 12px; }
+    .media-row {
+      display: flex; gap: 14px; align-items: center; border: 1px solid #e2e8f0;
+      padding: 12px; border-radius: 12px; background: #f8fafc;
+    }
+    .thumb {
+      width: 96px; height: 74px; border-radius: 8px; background: #0f172a;
+      overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: #fff;
+      font-size: 1.5rem;
+    }
+    .thumb img, .thumb video { width: 100%; height: 100%; object-fit: contain; padding: 2px; }
+    .media-info { flex: 1; min-width: 0; }
+    .media-info h4 { font-size: 0.96rem; margin-bottom: 3px; }
+    .media-info p { font-size: 0.82rem; color: #475569; }
+    .action-col { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .reg-item {
+      border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; background: #f8fafc;
+      margin-bottom: 12px; font-size: 0.88rem; display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap;
+    }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+    .badge-new { background: #dbeafe; color: #1d4ed8; }
+    .badge-interview { background: #fef3c7; color: #b45309; }
+    .badge-offer { background: #d1fae5; color: #065f46; }
+    .badge-closed { background: #f1f5f9; color: #475569; }
+
+    .mini-select {
+      padding: 5px 8px; border-radius: 8px; border: 1px solid #cbd5e1;
+      font-size: 0.78rem; font-weight: 700; background: #fff; color: #0f172a;
+    }
+
+    @media (max-width: 720px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .media-row { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <h1>⚙️ kalidcreative &mdash; Private Admin</h1>
+        <p style="font-size:0.84rem; color:#cbd5e1;">Manage Portfolio (Auto-Deduplicated), HR Inquiries, Job Tracker &amp; AI</p>
+      </div>
+      <div class="topbar-links">
+        <a href="index.html" class="btn btn-light">🌐 View Public Portfolio &rarr;</a>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs" id="adminTabs">
+      <button class="tab-btn active" data-tab="portfolioPanel">🖼️ Portfolio (<span id="statMedia">0</span>)</button>
+      <button class="tab-btn" data-tab="inquiriesPanel">🤝 Hiring Inquiries (<span id="statInquiries">0</span>)</button>
+      <button class="tab-btn" data-tab="jobAppsPanel">💼 Job Tracker (<span id="statJobs">0</span>)</button>
+      <button class="tab-btn" data-tab="settingsPanel">🤖 AI &amp; Notifications</button>
+    </div>
+
+    <!-- PANEL 1: PORTFOLIO ADD / EDIT / DELETE -->
+    <div class="panel-section active" id="portfolioPanel">
+      <div class="card">
+        <div class="info-banner">
+          🔗 <b>100% Clean Sync:</b> Only the items listed below show on <code>index.html</code>. Duplicate items are removed automatically.
+        </div>
+
+        <h2 id="formHeading" style="margin-bottom:14px;">➕ Add Design Photo / Video / Case Study</h2>
+        <form id="mediaUploadForm">
+          <input type="hidden" id="editItemId" value="" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="mTitle">📝 Project Title (ርዕስ) *</label>
+              <input type="text" id="mTitle" class="form-control" placeholder="e.g. Corporate Brand Identity & Brochure" required />
+            </div>
+            <div class="form-group">
+              <label for="mCategory">📂 Category (ዘርፍ)</label>
+              <select id="mCategory" class="form-control">
+                <option value="graphic">🎨 Graphic Design</option>
+                <option value="video">🎬 Video Editing</option>
+                <option value="marketing">📢 Digital Marketing</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="mType">🎞️ Media Type</label>
+              <select id="mType" class="form-control">
+                <option value="image">🖼️ Photo / Image</option>
+                <option value="video">🎬 Video (MP4, YouTube, or Telegram Link)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="mFile">📁 Upload File (Optional when editing)</label>
+              <input type="file" id="mFile" class="form-control" accept="image/*,video/*" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="mUrl">🔗 OR Image Filename / Video / YouTube Link</label>
+            <input type="text" id="mUrl" class="form-control" placeholder="e.g. work-asmak.jpg or https://youtube.com/watch?v=..." />
+          </div>
+          <div class="form-group">
+            <label for="mDesc">✍️ Project Description (መግለጫ) *</label>
+            <textarea id="mDesc" rows="2" class="form-control" placeholder="Describe the project and client/brand..." required></textarea>
+          </div>
+          <div class="form-group">
+            <label for="mCaseStudy">📌 Case Study Line (ለቀጣሪዎች ማብራሪያ - Optional)</label>
+            <input type="text" id="mCaseStudy" class="form-control" placeholder="e.g. Promotional Reel edited in Premiere Pro & After Effects — designed to boost engagement." />
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="submit" id="submitBtn" class="btn btn-primary">🚀 Publish to Portfolio</button>
+            <button type="button" id="cancelEditBtn" class="btn btn-secondary" style="display:none;">Cancel</button>
+          </div>
+          <div class="status-msg" id="uploadStatus"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>🖼️ Published Portfolio Items (Edit / Delete)</h2>
+          <button type="button" class="btn btn-secondary" onclick="restoreDefaultWorks()">🔄 Restore Default 5 Works</button>
+        </div>
+        <div class="media-list" id="adminMediaList"></div>
+      </div>
+    </div>
+
+    <!-- PANEL 2: HIRING & INTERVIEW INQUIRIES -->
+    <div class="panel-section" id="inquiriesPanel">
+      <div class="card">
+        <div class="card-head">
+          <h2>🤝 Direct Hiring &amp; Interview Messages (የቀጣሪዎች መልዕክት)</h2>
+          <button class="btn btn-secondary" onclick="exportInquiriesCSV()">⬇️ Export CSV</button>
+        </div>
+        <div id="adminInquiryList"></div>
+      </div>
+    </div>
+
+    <!-- PANEL 3: JOB APPLICATIONS TRACKER -->
+    <div class="panel-section" id="jobAppsPanel">
+      <div class="card">
+        <h2 style="margin-bottom:14px;">💼 Log a New Job Application (ያመለከትክበትን ስራ መዝግብ)</h2>
+        <form id="jobAppForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="jCompany">🏢 Company / Organization Name *</label>
+              <input type="text" id="jCompany" class="form-control" placeholder="e.g. Sorana / Advertising Agency" required />
+            </div>
+            <div class="form-group">
+              <label for="jRole">🎯 Position Applied For *</label>
+              <input type="text" id="jRole" class="form-control" placeholder="e.g. Graphic Designer & Video Editor" required />
+            </div>
+            <div class="form-group">
+              <label for="jContact">📞 HR Email / Phone / Job Link</label>
+              <input type="text" id="jContact" class="form-control" placeholder="hr@company.com or +251..." />
+            </div>
+            <div class="form-group">
+              <label for="jStatus">📊 Status</label>
+              <select id="jStatus" class="form-control">
+                <option value="Applied">📤 Applied (ተልኳል)</option>
+                <option value="Interview Scheduled">📅 Interview Scheduled (ቃለ-መጠይቅ)</option>
+                <option value="Test / Task Sent">🎨 Test / Sample Sent (ናሙና ተልኳል)</option>
+                <option value="Offer Received">🎉 Offer Received (የስራ እድል)</option>
+                <option value="Follow-Up Needed">🔔 Follow-Up Needed (ክትትል)</option>
+                <option value="Closed">📁 Closed (ተዘግቷል)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="jNotes">📝 Notes / Follow-up Details</label>
+            <input type="text" id="jNotes" class="form-control" placeholder="e.g. Sent portfolio link + PDF CV on Monday" />
+          </div>
+          <button type="submit" class="btn btn-primary">💾 Save Application</button>
+          <div class="status-msg" id="jobAppStatus"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>📋 My Job Applications (የስራ ማመልከቻዎች ዝርዝር)</h2>
+          <button class="btn btn-secondary" onclick="exportJobsCSV()">⬇️ Export CSV</button>
+        </div>
+        <div id="adminJobList"></div>
+      </div>
+    </div>
+
+    <!-- PANEL 4: AI & TELEGRAM SETTINGS -->
+    <div class="panel-section" id="settingsPanel">
+      <div class="card">
+        <h2 style="margin-bottom:8px;">🤖 Gemini AI Connection (For Career Assistant)</h2>
+        <p style="font-size:0.85rem; color:#475569; margin-bottom:14px;">
+          Connect Google Gemini API or your backend Proxy URL so your Career Assistant answers recruiter questions smoothly.
+        </p>
+        <form id="aiConfigForm">
+          <div class="form-group">
+            <label for="aiProxyUrl">🌐 Backend Proxy URL (Recommended for public hosting)</label>
+            <input type="url" id="aiProxyUrl" class="form-control" placeholder="https://kalid-website-1.vercel.app/api/bot" />
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="aiGeminiKey">🔑 OR Gemini API Key (Local / Testing)</label>
+              <input type="password" id="aiGeminiKey" class="form-control" placeholder="AIza..." />
+            </div>
+            <div class="form-group">
+              <label for="aiGeminiModel">🧠 Gemini Model</label>
+              <select id="aiGeminiModel" class="form-control">
+                <option value="gemini-3.8-flash">gemini-3.8-flash (Latest Fast)</option>
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (High Volume / Lite)</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">💾 Save AI Settings</button>
+          <div class="status-msg" id="aiConfigStatus"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-bottom:8px;">📲 Instant Telegram Notifications</h2>
+        <p style="font-size:0.85rem; color:#475569; margin-bottom:14px;">
+          Receive every HR hiring message and interview invitation directly on your Telegram in real time.
+        </p>
+        <form id="notifyConfigForm">
+          <div class="form-group">
+            <label for="tgToken">🤖 Telegram Bot Token</label>
+            <input type="text" id="tgToken" class="form-control" placeholder="123456:ABC-DEF..." />
+          </div>
+          <div class="form-group">
+            <label for="tgChatId">🆔 Your Telegram Chat ID</label>
+            <input type="text" id="tgChatId" class="form-control" placeholder="e.g. 987654321" />
+          </div>
+          <button type="submit" class="btn btn-primary">💾 Save Notification Settings</button>
+          <div class="status-msg" id="notifyConfigStatus"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('adminTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.tab-btn');
+      if (!btn) return;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel-section').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+
+    const DB_NAME = "KalidPortfolioDB";
+    const STORE_NAME = "mediaItems";
+    const LS_PORTFOLIO = "kalid_portfolio_fallback";
+    const SEED_FLAG = "kalid_portfolio_seeded_v6";
+    let editingExistingBlob = null;
+    let editingCreatedAt = null;
+    let editingAltUrls = [];
+    let editingEmoji = "";
+
+    const DEFAULT_PORTFOLIO_WORKS = [
+      {
+        id: 1001,
+        category: "marketing",
+        mediaType: "image",
+        url: "Asmak Tour — Southern Ethiopia Travel Poster.jpg",
+        altUrls: [],
+        emoji: "✈️",
+        title: "Asmak Tour — Southern Ethiopia Travel Poster",
+        description: "Vibrant cultural tourism campaign poster featuring custom typography, photo manipulation, and clear call-to-action layout.",
+        caseStudy: "Social media & print travel campaign created in Adobe Photoshop to boost engagement and package inquiries.",
+        createdAt: 1700000005000
+      },
+      {
+        id: 1002,
+        category: "graphic",
+        mediaType: "image",
+        url: "Ministry of Health — Guideline Book Cover & Mocku.jpg",
+        altUrls: [],
+        emoji: "📘",
+        title: "Ministry of Health — Guideline Book Cover & Mockup",
+        description: "Official Amharic institutional manual cover (2nd Edition, 2016 E.C.) with clean geometric ribbon branding and 3D hardcover mockup.",
+        caseStudy: "Print-ready institutional book cover & 3D presentation mockup crafted in Adobe Illustrator & Photoshop.",
+        createdAt: 1700000004000
+      },
+      {
+        id: 1003,
+        category: "marketing",
+        mediaType: "image",
+        url: "Temer Properties — Sarbet City Plus Ad.jpg",
+        altUrls: [],
+        emoji: "🏢",
+        title: "Temer Properties — Sarbet City Plus Ad",
+        description: "Bilingual real estate promotional ad highlighting Sarbet Roundabout commercial & residential site with bold Amharic display type.",
+        caseStudy: "High-converting real estate ad creative combining architectural compositing & brand typography in Photoshop.",
+        createdAt: 1700000003000
+      },
+      {
+        id: 1004,
+        category: "graphic",
+        mediaType: "image",
+        url: "Leyuneh Dubale Academy — 2025 Yearbook Cover.jpg",
+        altUrls: [],
+        emoji: "🎓",
+        title: "Leyuneh Dubale Academy — 2025 Yearbook Cover",
+        description: "Class of 2025 (2017 E.C.) graduation yearbook cover featuring custom 3D gold Amharic lettering, crest alignment, and print bleed layout.",
+        caseStudy: "Full print-ready publication cover & custom 3D Amharic typography built in Adobe Illustrator & Photoshop.",
+        createdAt: 1700000002000
+      },
+      {
+        id: 1005,
+        category: "video",
+        mediaType: "image",
+        url: "Commercial Reels & Motion Graphics.jpg",
+        altUrls: [],
+        emoji: "🎬",
+        title: "Commercial Reels & Motion Graphics",
+        description: "Dynamic short-form promotional videos with clean transitions, animated titles, color grading, and crisp audio.",
+        caseStudy: "Promotional Reel edited in Premiere Pro & After Effects — designed to boost social media engagement.",
+        createdAt: 1700000001000
+      },
+      {
+        id: 1006,
+        category: "marketing",
+        mediaType: "image",
+        url: "thanks for copy.jpg",
+        altUrls: [],
+        emoji: "🙏",
+        title: "Ayo Digital — Customer Appreciation Campaign",
+        description: "A bold thank-you campaign design blending Amharic typography, branded testimonial cards, and a strong customer contact section.",
+        caseStudy: "Brand social media artwork created with strong visual hierarchy, warm red tones, and clear review and contact elements.",
+        createdAt: 1700000008000
+      },
+      {
+        id: 1007,
+        category: "marketing",
+        mediaType: "image",
+        url: "1x1 copy.jpg",
+        altUrls: [],
+        emoji: "📢",
+        title: "Ayo Digital — Marketing Agency Profile",
+        description: "A square-format agency service advertisement featuring the brand identity, service list, and direct phone call-to-action.",
+        caseStudy: "Promotional agency design focused on professional portrait placement, clear service messaging, and conversion-oriented contact details.",
+        createdAt: 1700000007000
+      },
+      {
+        id: 1008,
+        category: "marketing",
+        mediaType: "image",
+        url: "we are creative copy.jpg",
+        altUrls: [],
+        emoji: "✨",
+        title: "Ayo Digital — Creative Agency Campaign",
+        description: "A confident red and gold digital marketing campaign with a modern agency headline, service breakdown, and branded portrait composition.",
+        caseStudy: "High-impact social media campaign creative balancing bold typography, agency services, and an approachable visual style.",
+        createdAt: 1700000006000
+      }
+    ];
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    function deduplicateItems(items) {
+      const seen = new Set();
+      const sorted = [...items].sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+      const unique = [];
+      for (const item of sorted) {
+        const urlPart = (item.url || '').trim().toLowerCase();
+        const titlePart = (item.title || '').trim().toLowerCase();
+        const key = urlPart ? `url:${urlPart}` : `title:${titlePart}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          unique.push(item);
+        }
+      }
+      return unique.sort((a, b) => b.createdAt - a.createdAt);
+    }
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME, { keyPath: "id" });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveMediaItem(item) {
+      const db = await openDB();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(item);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+      let ls = JSON.parse(localStorage.getItem(LS_PORTFOLIO) || "[]").filter(i => i.id !== item.id);
+      if (!item.fileBlob && item.url) ls.unshift(item);
+      localStorage.setItem(LS_PORTFOLIO, JSON.stringify(ls));
+      localStorage.setItem('kalid_portfolio_ping', String(Date.now()));
+    }
+
+    async function seedPortfolioIfNeeded(forceRestore = false) {
+      if (!forceRestore && localStorage.getItem(SEED_FLAG) === "1") return;
+      const db = await openDB();
+      const existing = await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const req = tx.objectStore(STORE_NAME).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+      if (forceRestore || existing.length === 0) {
+        for (const work of DEFAULT_PORTFOLIO_WORKS) {
+          await saveMediaItem({ ...work, updatedAt: Date.now() });
+        }
+      } else {
+        const defaultsById = new Map(DEFAULT_PORTFOLIO_WORKS.map(w => [w.id, w]));
+        const merged = existing.map(item => defaultsById.has(item.id) ? { ...defaultsById.get(item.id), updatedAt: item.updatedAt } : item);
+        DEFAULT_PORTFOLIO_WORKS.forEach(work => {
+          if (!merged.some(item => item.id === work.id)) merged.push(work);
+        });
+        const cleaned = deduplicateItems(merged);
+        const dataChanged = JSON.stringify(deduplicateItems(existing)) !== JSON.stringify(cleaned);
+        if (dataChanged) {
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, "readwrite");
+            const store = tx.objectStore(STORE_NAME);
+            store.clear();
+            cleaned.forEach(w => store.put(w));
+            tx.oncomplete = resolve;
+            tx.onerror = () => reject(tx.error);
+          });
+        }
+        localStorage.setItem(LS_PORTFOLIO, JSON.stringify(cleaned));
+      }
+      localStorage.setItem(SEED_FLAG, "1");
+    }
+
+    window.restoreDefaultWorks = async function() {
+      if (!confirm("Restore the 5 default portfolio works?")) return;
+      await seedPortfolioIfNeeded(true);
+      renderAdminMedia();
+      const st = document.getElementById('uploadStatus');
+      st.style.display = "block";
+      st.textContent = "✅ Default 5 works restored!";
+      setTimeout(() => st.style.display = "none", 3000);
+    };
+
+    async function getAllItems() {
+      await seedPortfolioIfNeeded(false);
+      const db = await openDB();
+      const items = await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const req = tx.objectStore(STORE_NAME).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+      return deduplicateItems(items);
+    }
+
+    async function deleteMediaItem(id) {
+      if (!confirm("Delete this portfolio item?")) return;
+      const db = await openDB();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).delete(id);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+      const ls = JSON.parse(localStorage.getItem(LS_PORTFOLIO) || "[]").filter(i => i.id !== id);
+      localStorage.setItem(LS_PORTFOLIO, JSON.stringify(ls));
+      localStorage.setItem('kalid_portfolio_ping', String(Date.now()));
+      renderAdminMedia();
+    }
+
+    function startEdit(item) {
+      document.getElementById('editItemId').value = item.id;
+      document.getElementById('mTitle').value = item.title;
+      document.getElementById('mCategory').value = item.category;
+      document.getElementById('mType').value = item.mediaType;
+      document.getElementById('mUrl').value = item.url || "";
+      document.getElementById('mDesc').value = item.description;
+      document.getElementById('mCaseStudy').value = item.caseStudy || "";
+      document.getElementById('mFile').value = "";
+      editingExistingBlob = item.fileBlob || null;
+      editingCreatedAt = item.createdAt;
+      editingAltUrls = item.altUrls || [];
+      editingEmoji = item.emoji || "";
+
+      document.getElementById('formHeading').textContent = "✏️ Edit Portfolio Post";
+      document.getElementById('submitBtn').textContent = "💾 Save Changes";
+      document.getElementById('cancelEditBtn').style.display = "inline-flex";
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetEditForm() {
+      document.getElementById('mediaUploadForm').reset();
+      document.getElementById('editItemId').value = "";
+      editingExistingBlob = null;
+      editingCreatedAt = null;
+      editingAltUrls = [];
+      editingEmoji = "";
+      document.getElementById('formHeading').textContent = "➕ Add Design Photo / Video / Case Study";
+      document.getElementById('submitBtn').textContent = "🚀 Publish to Portfolio";
+      document.getElementById('cancelEditBtn').style.display = "none";
+    }
+    document.getElementById('cancelEditBtn').addEventListener('click', resetEditForm);
+
+    async function renderAdminMedia() {
+      const list = document.getElementById('adminMediaList');
+      const items = await getAllItems();
+      document.getElementById('statMedia').textContent = items.length;
+      if (items.length === 0) {
+        list.innerHTML = `<p style="color:#64748b; font-size:0.9rem;">No portfolio items found. Add one above or click "Restore Default 5 Works".</p>`;
+        return;
+      }
+      list.innerHTML = "";
+      items.forEach((item) => {
+        const row = document.createElement('div');
+        row.className = "media-row";
+        const src = item.fileBlob ? URL.createObjectURL(item.fileBlob) : item.url;
+        const thumbHtml = item.mediaType === "video"
+          ? (item.fileBlob ? `<video src="${src}" muted></video>` : `<span>${escapeHtml(item.emoji || "🎬")}</span>`)
+          : `<img src="${escapeHtml(src)}" alt="" />`;
+
+        row.innerHTML = `
+          <div class="thumb">${thumbHtml}</div>
+          <div class="media-info">
+            <h4>${escapeHtml(item.title)}</h4>
+            <p>${escapeHtml(item.category.toUpperCase())} &bull; ${escapeHtml(item.mediaType.toUpperCase())}</p>
+            <p>${escapeHtml(item.description)}</p>
+            ${item.caseStudy ? `<p style="color:#1d4ed8; margin-top:3px;"><strong>Case Study:</strong> ${escapeHtml(item.caseStudy)}</p>` : ''}
+          </div>
+          <div class="action-col">
+            <button class="btn btn-edit">✏️ Edit</button>
+            <button class="btn btn-danger">🗑️ Delete</button>
+          </div>
+        `;
+
+        const imgEl = row.querySelector('.thumb img');
+        if (imgEl && item.altUrls && item.altUrls.length) {
+          let idx = 0;
+          imgEl.addEventListener('error', () => {
+            if (idx < item.altUrls.length) imgEl.src = item.altUrls[idx++];
+            else row.querySelector('.thumb').innerHTML = `<span>${escapeHtml(item.emoji || "🎨")}</span>`;
+          });
+        }
+
+        row.querySelector('.btn-edit').addEventListener('click', () => startEdit(item));
+        row.querySelector('.btn-danger').addEventListener('click', () => deleteMediaItem(item.id));
+        list.appendChild(row);
+      });
+    }
+
+    document.getElementById('mediaUploadForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('editItemId').value;
+      const newFile = document.getElementById('mFile').files[0];
+      const url = document.getElementById('mUrl').value.trim();
+      const status = document.getElementById('uploadStatus');
+
+      const finalBlob = newFile || (editId && !url ? editingExistingBlob : null);
+      if (!finalBlob && !url) {
+        alert("Please upload a file OR enter an image/video URL or filename.");
+        return;
+      }
+
+      const item = {
+        id: editId ? Number(editId) : Date.now(),
+        title: document.getElementById('mTitle').value.trim(),
+        category: document.getElementById('mCategory').value,
+        mediaType: document.getElementById('mType').value,
+        description: document.getElementById('mDesc').value.trim(),
+        caseStudy: document.getElementById('mCaseStudy').value.trim(),
+        fileBlob: newFile ? newFile : (url ? null : finalBlob),
+        url: newFile ? "" : url,
+        altUrls: newFile ? [] : editingAltUrls,
+        emoji: editingEmoji || (document.getElementById('mCategory').value === "video" ? "🎬" : "🎨"),
+        createdAt: editId && editingCreatedAt ? editingCreatedAt : Date.now(),
+        updatedAt: Date.now()
+      };
+
+      await saveMediaItem(item);
+      resetEditForm();
+      status.style.display = "block";
+      status.textContent = editId ? "✅ Updated and synced!" : "✅ Published to your portfolio!";
+      setTimeout(() => { status.style.display = "none"; }, 3500);
+      renderAdminMedia();
+    });
+
+    // ================= HIRING & INTERVIEW INQUIRIES =================
+    function renderInquiries() {
+      const box = document.getElementById('adminInquiryList');
+      const items = JSON.parse(localStorage.getItem('kalid_comments') || "[]");
+      document.getElementById('statInquiries').textContent = items.length;
+      if (items.length === 0) {
+        box.innerHTML = `<p style="color:#64748b; font-size:0.88rem;">No hiring inquiries or messages yet.</p>`;
+        return;
+      }
+      box.innerHTML = items.map(c => {
+        const typeLabel = c.inquiryType || c.rating || "Message";
+        const statusVal = c.status || "New";
+        const contactStr = String(c.contact || "");
+        const isEmail = contactStr.includes("@");
+        const isPhone = /^[+\d\s()-]{7,}$/.test(contactStr);
+        const quickBtn = isEmail
+          ? `<a href="mailto:${escapeHtml(contactStr)}" class="btn btn-call">✉️ Email</a>`
+          : (isPhone ? `<a href="tel:${escapeHtml(contactStr.replace(/\s+/g,''))}" class="btn btn-call">📞 Call</a>` : "");
+
+        return `
+          <div class="reg-item">
+            <div style="flex:1; min-width:220px;">
+              <strong>${escapeHtml(c.name)}</strong>
+              <span class="badge badge-new">${escapeHtml(typeLabel)}</span><br>
+              <span style="color:#475569;">📞 ${escapeHtml(c.contact || 'N/A')}</span><br>
+              <p style="margin:6px 0; color:#0f172a;">${escapeHtml(c.text)}</p>
+              <small style="color:#64748b;">${escapeHtml(c.date)}</small>
+            </div>
+            <div class="action-col">
+              ${quickBtn}
+              <select class="mini-select" onchange="updateInquiryStatus(${c.id}, this.value)">
+                <option value="New" ${statusVal==='New'?'selected':''}>🆕 New</option>
+                <option value="Replied" ${statusVal==='Replied'?'selected':''}>💬 Replied</option>
+                <option value="Interview Scheduled" ${statusVal==='Interview Scheduled'?'selected':''}>📅 Interview</option>
+                <option value="Archived" ${statusVal==='Archived'?'selected':''}>📁 Archived</option>
+              </select>
+              <button class="btn btn-danger" onclick="deleteInquiry(${c.id})">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.updateInquiryStatus = function(id, status) {
+      const items = JSON.parse(localStorage.getItem('kalid_comments') || "[]");
+      const target = items.find(i => i.id === id);
+      if (target) target.status = status;
+      localStorage.setItem('kalid_comments', JSON.stringify(items));
+    };
+
+    window.deleteInquiry = function(id) {
+      if (!confirm("Delete this inquiry?")) return;
+      const items = JSON.parse(localStorage.getItem('kalid_comments') || "[]").filter(c => c.id !== id);
+      localStorage.setItem('kalid_comments', JSON.stringify(items));
+      renderInquiries();
+    };
+
+    window.exportInquiriesCSV = function() {
+      const items = JSON.parse(localStorage.getItem('kalid_comments') || "[]");
+      if (!items.length) return alert("No inquiries to export.");
+      const rows = [["Sender/Company","Contact","Type","Status","Message","Date"], ...items.map(c => [c.name, c.contact, c.inquiryType || c.rating || "", c.status || "New", c.text, c.date])];
+      const csv = rows.map(r => r.map(v => `"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = 'kalid-hiring-inquiries.csv';
+      a.click();
+    };
+
+    // ================= JOB APPLICATIONS TRACKER =================
+    function getJobs() { return JSON.parse(localStorage.getItem('kalid_job_apps') || "[]"); }
+
+    function renderJobApps() {
+      const box = document.getElementById('adminJobList');
+      const jobs = getJobs();
+      document.getElementById('statJobs').textContent = jobs.length;
+      if (jobs.length === 0) {
+        box.innerHTML = `<p style="color:#64748b; font-size:0.88rem;">No job applications logged yet. Add a company above to track your interviews!</p>`;
+        return;
+      }
+      box.innerHTML = jobs.map(j => {
+        const badgeCls = j.status === "Offer Received" ? "badge-offer"
+          : (j.status === "Interview Scheduled" || j.status === "Test / Task Sent") ? "badge-interview"
+          : j.status === "Closed" ? "badge-closed" : "badge-new";
+        return `
+          <div class="reg-item">
+            <div style="flex:1; min-width:220px;">
+              <strong>🏢 ${escapeHtml(j.company)}</strong> &mdash; <b>${escapeHtml(j.role)}</b>
+              <span class="badge ${badgeCls}">${escapeHtml(j.status)}</span><br>
+              ${j.contact ? `<span style="color:#475569;">🔗 ${escapeHtml(j.contact)}</span><br>` : ''}
+              ${j.notes ? `<span style="color:#334155;">📝 ${escapeHtml(j.notes)}</span><br>` : ''}
+              <small style="color:#64748b;">Applied: ${escapeHtml(j.date)}</small>
+            </div>
+            <div class="action-col">
+              <select class="mini-select" onchange="updateJobStatus(${j.id}, this.value)">
+                <option value="Applied" ${j.status==='Applied'?'selected':''}>📤 Applied</option>
+                <option value="Interview Scheduled" ${j.status==='Interview Scheduled'?'selected':''}>📅 Interview</option>
+                <option value="Test / Task Sent" ${j.status==='Test / Task Sent'?'selected':''}>🎨 Test Sent</option>
+                <option value="Offer Received" ${j.status==='Offer Received'?'selected':''}>🎉 Offer</option>
+                <option value="Follow-Up Needed" ${j.status==='Follow-Up Needed'?'selected':''}>🔔 Follow-Up</option>
+                <option value="Closed" ${j.status==='Closed'?'selected':''}>📁 Closed</option>
+              </select>
+              <button class="btn btn-danger" onclick="deleteJob(${j.id})">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('jobAppForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const jobs = getJobs();
+      jobs.unshift({
+        id: Date.now(),
+        company: document.getElementById('jCompany').value.trim(),
+        role: document.getElementById('jRole').value.trim(),
+        contact: document.getElementById('jContact').value.trim(),
+        status: document.getElementById('jStatus').value,
+        notes: document.getElementById('jNotes').value.trim(),
+        date: new Date().toLocaleDateString()
+      });
+      localStorage.setItem('kalid_job_apps', JSON.stringify(jobs));
+      e.target.reset();
+      const st = document.getElementById('jobAppStatus');
+      st.style.display = "block";
+      st.textContent = "✅ Job application saved to your tracker!";
+      setTimeout(() => { st.style.display = "none"; }, 3000);
+      renderJobApps();
+    });
+
+    window.updateJobStatus = function(id, status) {
+      const jobs = getJobs();
+      const target = jobs.find(j => j.id === id);
+      if (target) target.status = status;
+      localStorage.setItem('kalid_job_apps', JSON.stringify(jobs));
+      renderJobApps();
+    };
+
+    window.deleteJob = function(id) {
+      if (!confirm("Delete this job application record?")) return;
+      const jobs = getJobs().filter(j => j.id !== id);
+      localStorage.setItem('kalid_job_apps', JSON.stringify(jobs));
+      renderJobApps();
+    };
+
+    window.exportJobsCSV = function() {
+      const jobs = getJobs();
+      if (!jobs.length) return alert("No job applications to export.");
+      const rows = [["Company","Role","Contact/Link","Status","Notes","Date Applied"], ...jobs.map(j => [j.company, j.role, j.contact, j.status, j.notes, j.date])];
+      const csv = rows.map(r => r.map(v => `"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = 'kalid-job-applications.csv';
+      a.click();
+    };
+
+    // ================= AI & NOTIFICATION SETTINGS =================
+    const aiCfg = JSON.parse(localStorage.getItem('kalid_ai_config') || "{}");
+    document.getElementById('aiProxyUrl').value = aiCfg.proxyUrl || "";
+    document.getElementById('aiGeminiKey').value = aiCfg.geminiKey || "";
+    document.getElementById('aiGeminiModel').value = aiCfg.geminiModel || "gemini-3.8-flash";
+
+    document.getElementById('aiConfigForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      localStorage.setItem('kalid_ai_config', JSON.stringify({
+        proxyUrl: document.getElementById('aiProxyUrl').value.trim(),
+        geminiKey: document.getElementById('aiGeminiKey').value.trim(),
+        geminiModel: document.getElementById('aiGeminiModel').value
+      }));
+      const st = document.getElementById('aiConfigStatus');
+      st.style.display = "block";
+      st.textContent = "✅ AI settings saved!";
+      setTimeout(() => st.style.display = "none", 3000);
+    });
+
+    const notifyCfg = JSON.parse(localStorage.getItem('kalid_notify_config') || "{}");
+    document.getElementById('tgToken').value = notifyCfg.tgToken || "";
+    document.getElementById('tgChatId').value = notifyCfg.tgChatId || "";
+
+    document.getElementById('notifyConfigForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      localStorage.setItem('kalid_notify_config', JSON.stringify({
+        tgToken: document.getElementById('tgToken').value.trim(),
+        tgChatId: document.getElementById('tgChatId').value.trim()
+      }));
+      const st = document.getElementById('notifyConfigStatus');
+      st.style.display = "block";
+      st.textContent = "✅ Telegram notification settings saved!";
+      setTimeout(() => st.style.display = "none", 3000);
+    });
+
+    renderAdminMedia();
+    renderInquiries();
+    renderJobApps();
+  </script>
+</body>
+</html>

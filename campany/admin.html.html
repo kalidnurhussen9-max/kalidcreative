@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard | Kalid Nurhussen</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(135deg, #0b1120 0%, #1e1b4b 100%);
+      color: #0f172a; min-height: 100vh; padding: 24px 16px;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: rgba(255,255,255,0.08); backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.16); border-radius: 16px;
+      padding: 16px 20px; color: #fff; margin-bottom: 18px;
+    }
+    .topbar h1 { font-size: 1.25rem; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    .tab-btn {
+      background: rgba(255,255,255,0.12); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.2);
+      padding: 10px 16px; border-radius: 12px; font-weight: 700; font-size: 0.88rem; cursor: pointer;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #06b6d4, #2563eb, #9333ea); color: #fff; border-color: transparent;
+    }
+
+    .panel-section { display: none; margin-bottom: 22px; }
+    .panel-section.active { display: block; }
+    .card {
+      background: #fff; border-radius: 18px; padding: 24px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.25); margin-bottom: 20px;
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .card h2 { font-size: 1.15rem; color: #0f172a; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .form-group label { font-size: 0.84rem; font-weight: 700; color: #334155; }
+    .form-control {
+      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px;
+      font-size: 0.9rem; font-family: inherit; background: #f8fafc;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; border: none; border-radius: 9px;
+      padding: 9px 14px; font-weight: 700; font-size: 0.85rem; cursor: pointer; text-decoration: none;
+    }
+    .btn-primary { background: linear-gradient(135deg, #06b6d4, #2563eb, #9333ea); color: #fff; }
+    .btn-edit { background: #f59e0b; color: #fff; padding: 6px 11px; font-size: 0.78rem; }
+    .btn-danger { background: #ef4444; color: #fff; padding: 6px 11px; font-size: 0.78rem; }
+    .btn-light { background: #fff; color: #0f172a; }
+    .btn-secondary { background: #e2e8f0; color: #0f172a; }
+
+    .status-msg {
+      display: none; margin-top: 12px; padding: 10px 14px; border-radius: 10px;
+      background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; font-size: 0.86rem; font-weight: 600;
+    }
+    .media-list { display: grid; gap: 12px; }
+    .media-row {
+      display: flex; gap: 14px; align-items: center; border: 1px solid #e2e8f0;
+      padding: 12px; border-radius: 12px; background: #f8fafc;
+    }
+    .thumb {
+      width: 90px; height: 68px; border-radius: 8px; background: #0f172a;
+      overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: #fff;
+    }
+    .thumb img, .thumb video { width: 100%; height: 100%; object-fit: cover; }
+    .media-info { flex: 1; min-width: 0; }
+    .media-info h4 { font-size: 0.96rem; margin-bottom: 3px; }
+    .media-info p { font-size: 0.82rem; color: #475569; }
+    .action-col { display: flex; gap: 8px; flex-wrap: wrap; }
+    .reg-item {
+      border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; background: #f8fafc;
+      margin-bottom: 12px; font-size: 0.88rem; display: flex; gap: 12px; align-items: flex-start; justify-content: space-between;
+    }
+    .reg-avatar {
+      width: 56px; height: 56px; border-radius: 10px; object-fit: cover; background: #cbd5e1; flex-shrink: 0;
+    }
+    @media (max-width: 720px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .media-row { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <h1>⚙️ Kalid Nurhussen &mdash; Private Admin Dashboard</h1>
+        <p style="font-size:0.84rem; color:#cbd5e1;">Separate panels for Portfolio, Registrations, Comments &amp; AI Settings</p>
+      </div>
+      <a href="index.html" class="btn btn-light">🌐 View Public Website &rarr;</a>
+    </div>
+
+    <!-- Separate Navigation Tabs -->
+    <div class="tabs" id="adminTabs">
+      <button class="tab-btn active" data-tab="portfolioPanel">🖼️ Portfolio (<span id="statMedia">0</span>)</button>
+      <button class="tab-btn" data-tab="registrationsPanel">📋 Registrations (<span id="statRegs">0</span>)</button>
+      <button class="tab-btn" data-tab="commentsPanel">💬 Comments (<span id="statComments">0</span>)</button>
+      <button class="tab-btn" data-tab="settingsPanel">🤖 AI &amp; Notifications</button>
+    </div>
+
+    <!-- PANEL 1: PORTFOLIO ADD / EDIT / DELETE -->
+    <div class="panel-section active" id="portfolioPanel">
+      <div class="card">
+        <h2 id="formHeading" style="margin-bottom:14px;">➕ Add Design Photo / Video / Text</h2>
+        <form id="mediaUploadForm">
+          <input type="hidden" id="editItemId" value="" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="mTitle">📝 Title (ርዕስ) *</label>
+              <input type="text" id="mTitle" class="form-control" placeholder="e.g. Coffee Brand Logo & Packaging" required />
+            </div>
+            <div class="form-group">
+              <label for="mCategory">📂 Category (ዘርፍ)</label>
+              <select id="mCategory" class="form-control">
+                <option value="graphic">🎨 Graphic Design</option>
+                <option value="video">🎬 Video Editing</option>
+                <option value="marketing">📢 Digital Marketing</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="mType">🎞️ Media Type</label>
+              <select id="mType" class="form-control">
+                <option value="image">🖼️ Photo / Image</option>
+                <option value="video">🎬 Video (MP4 or YouTube URL)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="mFile">📁 Upload File (Optional when editing)</label>
+              <input type="file" id="mFile" class="form-control" accept="image/*,video/*" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="mUrl">🔗 OR Image / Video / YouTube Link</label>
+            <input type="url" id="mUrl" class="form-control" placeholder="https://youtube.com/watch?v=... or image URL" />
+          </div>
+          <div class="form-group">
+            <label for="mDesc">✍️ Description / Text (መግለጫ) *</label>
+            <textarea id="mDesc" rows="3" class="form-control" placeholder="Describe the design, tools used, or project..." required></textarea>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="submit" id="submitBtn" class="btn btn-primary">🚀 Publish to Website</button>
+            <button type="button" id="cancelEditBtn" class="btn btn-secondary" style="display:none;">Cancel</button>
+          </div>
+          <div class="status-msg" id="uploadStatus"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>🖼️ Published Portfolio Items (Edit / Delete)</h2>
+        </div>
+        <div class="media-list" id="adminMediaList"></div>
+      </div>
+    </div>
+
+    <!-- PANEL 2: TRAINING REGISTRATIONS -->
+    <div class="panel-section" id="registrationsPanel">
+      <div class="card">
+        <div class="card-head">
+          <h2>📋 Student Training Registrations (የስልጠና ተመዝጋቢዎች)</h2>
+          <button class="btn btn-secondary" onclick="exportRegistrationsCSV()">⬇️ Export CSV</button>
+        </div>
+        <div id="adminRegList"></div>
+      </div>
+    </div>
+
+    <!-- PANEL 3: PRIVATE COMMENTS -->
+    <div class="panel-section" id="commentsPanel">
+      <div class="card">
+        <div class="card-head">
+          <h2>💬 Private Visitor Comments (የጎብኚዎች አስተያየት)</h2>
+        </div>
+        <div id="adminCommentList"></div>
+      </div>
+    </div>
+
+    <!-- PANEL 4: AI & TELEGRAM SETTINGS -->
+    <div class="panel-section" id="settingsPanel">
+      <div class="card">
+        <h2 style="margin-bottom:8px;">🤖 Gemini AI Connection (For General Knowledge)</h2>
+        <p style="font-size:0.85rem; color:#475569; margin-bottom:14px;">
+          Connect Google Gemini API or a Proxy URL so your AI chat answers any question in the world like Gemini.
+        </p>
+        <form id="aiConfigForm">
+          <div class="form-group">
+            <label for="aiProxyUrl">🌐 Backend Proxy URL (Recommended for public hosting)</label>
+            <input type="url" id="aiProxyUrl" class="form-control" placeholder="https://your-worker.workers.dev" />
+          </div>
+          <div class="form-group">
+            <label for="aiGeminiKey">🔑 OR Gemini API Key (Local / Testing)</label>
+            <input type="password" id="aiGeminiKey" class="form-control" placeholder="AIza..." />
+          </div>
+          <button type="submit" class="btn btn-primary">💾 Save AI Settings</button>
+          <div class="status-msg" id="aiConfigStatus"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-bottom:8px;">📲 Instant Telegram Notifications</h2>
+        <p style="font-size:0.85rem; color:#475569; margin-bottom:14px;">
+          Receive every training registration and comment straight to your Telegram in real time.
+        </p>
+        <form id="notifyConfigForm">
+          <div class="form-group">
+            <label for="tgToken">🤖 Telegram Bot Token</label>
+            <input type="text" id="tgToken" class="form-control" placeholder="123456:ABC-DEF..." />
+          </div>
+          <div class="form-group">
+            <label for="tgChatId">🆔 Your Telegram Chat ID</label>
+            <input type="text" id="tgChatId" class="form-control" placeholder="e.g. 987654321" />
+          </div>
+          <button type="submit" class="btn btn-primary">💾 Save Notification Settings</button>
+          <div class="status-msg" id="notifyConfigStatus"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Tab switching
+    document.getElementById('adminTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.tab-btn');
+      if (!btn) return;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel-section').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+
+    const DB_NAME = "KalidPortfolioDB";
+    const STORE_NAME = "mediaItems";
+    const LS_PORTFOLIO = "kalid_portfolio_fallback";
+    let editingExistingBlob = null;
+    let editingCreatedAt = null;
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME, { keyPath: "id" });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveMediaItem(item) {
+      const db = await openDB();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(item);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+      let ls = JSON.parse(localStorage.getItem(LS_PORTFOLIO) || "[]").filter(i => i.id !== item.id);
+      if (!item.fileBlob && item.url) ls.unshift(item);
+      localStorage.setItem(LS_PORTFOLIO, JSON.stringify(ls));
+      localStorage.setItem('kalid_portfolio_ping', String(Date.now()));
+    }
+
+    async function getAllItems() {
+      const db = await openDB();
+      const items = await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const req = tx.objectStore(STORE_NAME).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+      return items.sort((a, b) => b.createdAt - a.createdAt);
+    }
+
+    async function deleteMediaItem(id) {
+      if (!confirm("Delete this portfolio item?")) return;
+      const db = await openDB();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).delete(id);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+      const ls = JSON.parse(localStorage.getItem(LS_PORTFOLIO) || "[]").filter(i => i.id !== id);
+      localStorage.setItem(LS_PORTFOLIO, JSON.stringify(ls));
+      localStorage.setItem('kalid_portfolio_ping', String(Date.now()));
+      renderAdminMedia();
+    }
+
+    function startEdit(item) {
+      document.getElementById('editItemId').value = item.id;
+      document.getElementById('mTitle').value = item.title;
+      document.getElementById('mCategory').value = item.category;
+      document.getElementById('mType').value = item.mediaType;
+      document.getElementById('mUrl').value = item.url || "";
+      document.getElementById('mDesc').value = item.description;
+      document.getElementById('mFile').value = "";
+      editingExistingBlob = item.fileBlob || null;
+      editingCreatedAt = item.createdAt;
+
+      document.getElementById('formHeading').textContent = "✏️ Edit Portfolio Post";
+      document.getElementById('submitBtn').textContent = "💾 Save Changes";
+      document.getElementById('cancelEditBtn').style.display = "inline-flex";
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetEditForm() {
+      document.getElementById('mediaUploadForm').reset();
+      document.getElementById('editItemId').value = "";
+      editingExistingBlob = null;
+      editingCreatedAt = null;
+      document.getElementById('formHeading').textContent = "➕ Add Design Photo / Video / Text";
+      document.getElementById('submitBtn').textContent = "🚀 Publish to Website";
+      document.getElementById('cancelEditBtn').style.display = "none";
+    }
+    document.getElementById('cancelEditBtn').addEventListener('click', resetEditForm);
+
+    async function renderAdminMedia() {
+      const list = document.getElementById('adminMediaList');
+      const items = await getAllItems();
+      document.getElementById('statMedia').textContent = items.length;
+      if (items.length === 0) {
+        list.innerHTML = `<p style="color:#64748b; font-size:0.9rem;">No items uploaded yet. Add your first design or video above!</p>`;
+        return;
+      }
+      list.innerHTML = "";
+      items.forEach((item) => {
+        const row = document.createElement('div');
+        row.className = "media-row";
+        const src = item.fileBlob ? URL.createObjectURL(item.fileBlob) : item.url;
+        const thumbHtml = item.mediaType === "video"
+          ? (item.fileBlob ? `<video src="${src}" muted></video>` : `<span>🎬</span>`)
+          : `<img src="${escapeHtml(src)}" alt="" />`;
+
+        row.innerHTML = `
+          <div class="thumb">${thumbHtml}</div>
+          <div class="media-info">
+            <h4>${escapeHtml(item.title)}</h4>
+            <p>${escapeHtml(item.category.toUpperCase())} &bull; ${escapeHtml(item.mediaType.toUpperCase())}</p>
+            <p>${escapeHtml(item.description)}</p>
+          </div>
+          <div class="action-col">
+            <button class="btn btn-edit">✏️ Edit</button>
+            <button class="btn btn-danger">🗑️ Delete</button>
+          </div>
+        `;
+        row.querySelector('.btn-edit').addEventListener('click', () => startEdit(item));
+        row.querySelector('.btn-danger').addEventListener('click', () => deleteMediaItem(item.id));
+        list.appendChild(row);
+      });
+    }
+
+    document.getElementById('mediaUploadForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('editItemId').value;
+      const newFile = document.getElementById('mFile').files[0];
+      const url = document.getElementById('mUrl').value.trim();
+      const status = document.getElementById('uploadStatus');
+
+      const finalBlob = newFile || (editId ? editingExistingBlob : null);
+      if (!finalBlob && !url) {
+        alert("Please upload a file OR paste an image/video URL.");
+        return;
+      }
+
+      const item = {
+        id: editId ? Number(editId) : Date.now(),
+        title: document.getElementById('mTitle').value.trim(),
+        category: document.getElementById('mCategory').value,
+        mediaType: document.getElementById('mType').value,
+        description: document.getElementById('mDesc').value.trim(),
+        fileBlob: newFile ? newFile : (url && !newFile && editId && !editingExistingBlob ? null : finalBlob),
+        url: newFile ? "" : url,
+        createdAt: editId && editingCreatedAt ? editingCreatedAt : Date.now(),
+        updatedAt: Date.now()
+      };
+
+      await saveMediaItem(item);
+      resetEditForm();
+      status.style.display = "block";
+      status.textContent = editId ? "✅ Updated successfully on index.html!" : "✅ Published! Now visible on index.html.";
+      setTimeout(() => { status.style.display = "none"; }, 3500);
+      renderAdminMedia();
+    });
+
+    function renderRegistrations() {
+      const box = document.getElementById('adminRegList');
+      const regs = JSON.parse(localStorage.getItem('kalid_registrations') || "[]");
+      document.getElementById('statRegs').textContent = regs.length;
+      if (regs.length === 0) {
+        box.innerHTML = `<p style="color:#64748b; font-size:0.88rem;">No student registrations yet.</p>`;
+        return;
+      }
+      box.innerHTML = regs.map(r => `
+        <div class="reg-item">
+          <div style="display:flex; gap:12px;">
+            ${r.photo ? `<img src="${r.photo}" class="reg-avatar" alt="" />` : `<div class="reg-avatar" style="display:flex;align-items:center;justify-content:center;">👤</div>`}
+            <div>
+              <strong>${escapeHtml(r.name)}</strong> &bull; ${escapeHtml(r.phone)} ${r.email ? `&bull; ${escapeHtml(r.email)}` : ''}<br>
+              <span>🎯 <b>Course:</b> ${escapeHtml(r.skill)} (${escapeHtml(r.mode)})</span><br>
+              <span>📍 <b>Address:</b> ${escapeHtml(r.address)}</span><br>
+              <span>💳 <b>Payment:</b> ${escapeHtml(r.payment)} (Ref: ${escapeHtml(r.txRef)})</span><br>
+              ${r.notes ? `<span>📝 <b>Goal:</b> ${escapeHtml(r.notes)}</span><br>` : ''}
+              <small style="color:#64748b;">${escapeHtml(r.date)}</small>
+            </div>
+          </div>
+          <button class="btn btn-danger" onclick="deleteReg(${r.id})">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    window.deleteReg = function(id) {
+      const regs = JSON.parse(localStorage.getItem('kalid_registrations') || "[]").filter(r => r.id !== id);
+      localStorage.setItem('kalid_registrations', JSON.stringify(regs));
+      renderRegistrations();
+    };
+
+    window.exportRegistrationsCSV = function() {
+      const regs = JSON.parse(localStorage.getItem('kalid_registrations') || "[]");
+      if (!regs.length) return alert("No registrations to export.");
+      const rows = [["Name","Phone","Email","Region","Zone","City","SpecificArea","Course","Mode","Payment","Ref","Date"], ...regs.map(r => [r.name,r.phone,r.email,r.region,r.zone,r.city,r.specific,r.skill,r.mode,r.payment,r.txRef,r.date])];
+      const csv = rows.map(r => r.map(v => `"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = 'kalid-registrations.csv';
+      a.click();
+    };
+
+    function renderComments() {
+      const box = document.getElementById('adminCommentList');
+      const comments = JSON.parse(localStorage.getItem('kalid_comments') || "[]");
+      document.getElementById('statComments').textContent = comments.length;
+      if (comments.length === 0) {
+        box.innerHTML = `<p style="color:#64748b; font-size:0.88rem;">No private comments yet.</p>`;
+        return;
+      }
+      box.innerHTML = comments.map(c => `
+        <div class="reg-item">
+          <div>
+            <strong>${escapeHtml(c.name)}</strong> (${escapeHtml(c.rating)})<br>
+            <span style="color:#475569;">📞 ${escapeHtml(c.contact || 'N/A')}</span><br>
+            <span>${escapeHtml(c.text)}</span><br>
+            <small style="color:#64748b;">${escapeHtml(c.date)}</small>
+          </div>
+          <button class="btn btn-danger" onclick="deleteComment(${c.id})">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    window.deleteComment = function(id) {
+      const comments = JSON.parse(localStorage.getItem('kalid_comments') || "[]").filter(c => c.id !== id);
+      localStorage.setItem('kalid_comments', JSON.stringify(comments));
+      renderComments();
+    };
+
+    const aiCfg = JSON.parse(localStorage.getItem('kalid_ai_config') || "{}");
+    document.getElementById('aiProxyUrl').value = aiCfg.proxyUrl || "";
+    document.getElementById('aiGeminiKey').value = aiCfg.geminiKey || "";
+
+    document.getElementById('aiConfigForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      localStorage.setItem('kalid_ai_config', JSON.stringify({
+        proxyUrl: document.getElementById('aiProxyUrl').value.trim(),
+        geminiKey: document.getElementById('aiGeminiKey').value.trim(),
+        geminiModel: 'gemini-3.8-flash'
+      }));
+      const st = document.getElementById('aiConfigStatus');
+      st.style.display = 'block';
+      st.textContent = "✅ AI settings saved!";
+      setTimeout(() => st.style.display = 'none', 3000);
+    });
+
+    const notifyCfg = JSON.parse(localStorage.getItem('kalid_notify_config') || "{}");
+    document.getElementById('tgToken').value = notifyCfg.tgToken || "";
+    document.getElementById('tgChatId').value = notifyCfg.tgChatId || "";
+
+    document.getElementById('notifyConfigForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      localStorage.setItem('kalid_notify_config', JSON.stringify({
+        tgToken: document.getElementById('tgToken').value.trim(),
+        tgChatId: document.getElementById('tgChatId').value.trim()
+      }));
+      const st = document.getElementById('notifyConfigStatus');
+      st.style.display = 'block';
+      st.textContent = "✅ Telegram notification settings saved!";
+      setTimeout(() => st.style.display = 'none', 3000);
+    });
+
+    renderAdminMedia();
+    renderRegistrations();
+    renderComments();
+  </script>
+</body>
+</html>
